@@ -58,6 +58,8 @@ h1 em{color:var(--sun);display:block}
 #end table{align-self:flex-start;margin-top:1.5vh;font-size:clamp(14px,4.2vh,21px);border-spacing:0 .15em}
 #end td:last-child{padding-left:1.4em;text-align:right;font-variant-numeric:tabular-nums}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#1d1a2b;gap:8px;font-size:18px}#load b{font-size:clamp(34px,12vh,72px);font-style:italic;text-transform:uppercase;color:var(--sun);line-height:1}
+.gfx{font-size:clamp(13px,3.8vh,18px)!important}
 </style>
 </head>
 <body>
@@ -82,17 +84,18 @@ h1 em{color:var(--sun);display:block}
 <div id="menu" class="ui screen">
   <h1>Trakie<em>tramplīni</em></h1>
   <div class="rec" id="rec"></div>
-  <div class="btns"><button class="btn" id="play">Braucam! 2 minūtes</button><button class="btn alt" id="free">Brīvais brauciens</button></div>
+  <div class="btns"><button class="btn" id="play">Braucam! 2 minūtes</button><button class="btn alt" id="free">Brīvais brauciens</button><button class="btn alt gfx"></button></div>
   <p class="help">Lec, gāz visu apkārt un krāj punktus. Gaisā <b>BREMZE</b> met salto, bultiņas griež mašīnu. Zvaigzne uzpilda nitro, zaļais krusts salabo mašīnu.</p>
 </div>
 <div id="paused" class="ui screen hidden">
   <h1>Pauze</h1>
-  <div class="btns"><button class="btn" id="resume">Turpināt</button><button class="btn alt" id="again2">No sākuma</button><button class="btn alt" id="snd">Skaņa: ieslēgta</button><button class="btn alt" id="quit">Izvēlne</button></div>
+  <div class="btns"><button class="btn" id="resume">Turpināt</button><button class="btn alt" id="again2">No sākuma</button><button class="btn alt" id="snd">Skaņa: ieslēgta</button><button class="btn alt gfx"></button><button class="btn alt" id="quit">Izvēlne</button></div>
 </div>
 <div id="end" class="ui screen hidden">
   <h2 id="endt"></h2><div class="big" id="ends"></div><div class="rec" id="endr"></div><table id="endl"></table>
   <div class="btns"><button class="btn" id="again">Vēlreiz</button><button class="btn alt" id="quit2">Izvēlne</button></div>
 </div>
-<script src="game.js"></script>
+<div id="load"><b>Trakie tramplīni</b><span>Ielādē…</span></div>
+<script>requestAnimationFrame(()=>setTimeout(()=>{const s=document.createElement("script");s.src="game.js";document.body.appendChild(s)},30))</script>
 </body>
 </html>
