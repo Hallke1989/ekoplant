@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Trakie Tramplīni</title>
+<style>
+:root{--ink:#1d1a2b;--sun:#ffc531;--red:#e5261f;--bone:#fff4e2;--safe-l:max(18px,env(safe-area-inset-left));--safe-r:max(18px,env(safe-area-inset-right))}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none}
+html,body{height:100%;overflow:hidden;background:#f0a868;color:var(--bone);font-family:"sans-serif-condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;font-weight:700}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ui{position:fixed;inset:0;pointer-events:none}
+.hidden{display:none!important}
+#hud{text-shadow:0 2px 0 rgba(29,26,43,.55)}
+.tl{position:absolute;top:12px;left:var(--safe-l)}
+.score{font-size:clamp(30px,8.5vh,52px);line-height:1;font-style:italic;font-variant-numeric:tabular-nums}
+.sub{font-size:clamp(13px,3.4vh,18px);margin-top:4px;opacity:.95}
+.bars{margin-top:8px;width:clamp(130px,20vw,210px)}
+.bar{height:11px;background:rgba(29,26,43,.55);border-radius:3px;margin-top:5px;overflow:hidden;transform:skewX(-14deg)}
+.bar i{display:block;height:100%;width:100%;background:#5fd068;transform-origin:left}
+#nbar i{background:#37c8ff}
+.tc{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:clamp(28px,8vh,46px);font-style:italic;font-variant-numeric:tabular-nums;line-height:1}
+.tc.low{color:var(--sun);animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:translateX(-50%) scale(1.15)}}
+.tr{position:absolute;top:10px;right:var(--safe-r);display:flex;gap:10px;pointer-events:auto}
+.ico{width:46px;height:46px;border:0;border-radius:10px;background:rgba(29,26,43,.55);color:var(--bone);display:grid;place-items:center}
+.ico svg{width:24px;height:24px}
+.speed{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-style:italic;font-size:clamp(28px,8vh,44px);line-height:1;font-variant-numeric:tabular-nums}
+.speed small{font-size:.42em;margin-left:4px}
+.toast{text-shadow:0 2px 0 #1d1a2b,0 0 14px rgba(29,26,43,.75);position:absolute;left:50%;top:21%;transform:translateX(-50%);text-align:center;font-style:italic;white-space:nowrap}
+.toast div{animation:pop 1.9s both}
+.toast b{display:block;font-size:clamp(30px,10vh,62px);line-height:1;color:var(--sun);-webkit-text-stroke:0}
+.toast span{font-size:clamp(16px,4.6vh,26px)}
+.toast .bad b{color:#ff8d7a}
+@keyframes pop{0%{transform:scale(.4);opacity:0}10%{transform:scale(1.12);opacity:1}18%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
+.key{position:absolute;border-radius:18px;background:rgba(29,26,43,.42);border:2px solid rgba(255,244,226,.45);display:grid;place-items:center;font-size:clamp(13px,3.6vh,18px);pointer-events:auto;text-shadow:none}
+.key svg{width:44%;height:44%}
+.key.on{background:var(--bone);color:var(--ink);transform:scale(.95)}
+.key{--k:clamp(66px,21vh,104px);width:var(--k);height:var(--k);bottom:max(16px,env(safe-area-inset-bottom))}
+#left{left:var(--safe-l)}#right{left:calc(var(--safe-l) + var(--k) + 14px)}
+#gas{right:var(--safe-r);height:calc(var(--k)*1.3);background:rgba(46,140,70,.6)}
+#brake{right:calc(var(--safe-r) + var(--k) + 14px);background:rgba(190,40,34,.55)}
+#nitro{right:calc(var(--safe-r) + 6px);bottom:calc(max(16px,env(safe-area-inset-bottom)) + var(--k)*1.3 + 14px);width:calc(var(--k)*.82);height:calc(var(--k)*.82);border-radius:50%;background:rgba(20,120,190,.6)}
+#gas.on{background:#7be08a}#brake.on{background:#ff9a8c}#nitro.on{background:#8fe2ff}
+.screen{pointer-events:auto;display:flex;flex-direction:column;justify-content:center;padding:18px max(6vw,var(--safe-r)) 18px max(6vw,var(--safe-l));background:linear-gradient(90deg,rgba(29,26,43,.88) 0,rgba(29,26,43,.62) 38%,rgba(29,26,43,0) 68%)}
+h1{font-size:clamp(40px,17vh,104px);line-height:.86;font-style:italic;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
+h1 em{color:var(--sun);display:block}
+.rec{margin-top:2.6vh;font-size:clamp(15px,4.4vh,22px);line-height:1.4}
+.rec b{color:var(--sun)}
+.btns{display:flex;max-width:62vw;gap:12px;margin-top:3.4vh;flex-wrap:wrap}
+.btn{font:inherit;font-size:clamp(17px,5.2vh,26px);font-style:italic;border:0;border-radius:12px;padding:.62em 1.1em;background:var(--sun);color:var(--ink)}
+.btn.alt{background:rgba(255,244,226,.18);color:var(--bone);box-shadow:inset 0 0 0 2px rgba(255,244,226,.5)}
+.btn:active{transform:translateY(2px)}
+.help{margin-top:3vh;font-size:clamp(13px,3.7vh,18px);line-height:1.45;font-weight:400;max-width:27em}
+.help b{color:var(--sun)}
+#end h2{font-size:clamp(32px,12vh,76px);font-style:italic;line-height:.95;text-transform:uppercase}
+#end .big{font-size:clamp(44px,18vh,112px);line-height:1;color:var(--sun);font-style:italic;font-variant-numeric:tabular-nums}
+#end table{align-self:flex-start;margin-top:1.5vh;font-size:clamp(14px,4.2vh,21px);border-spacing:0 .15em}
+#end td:last-child{padding-left:1.4em;text-align:right;font-variant-numeric:tabular-nums}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="flash"></div>
+<div id="hud" class="ui hidden">
+  <div class="tl"><div class="score" id="score">0</div><div class="sub" id="sub"></div>
+    <div class="bars"><div class="bar" id="hbar"><i></i></div><div class="bar" id="nbar"><i></i></div></div></div>
+  <div class="tc" id="time"></div>
+  <div class="tr">
+    <button class="ico" id="reset" aria-label="Nolikt uz riteņiem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 3v5h5"/></svg></button>
+    <button class="ico" id="pause" aria-label="Pauze"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+  </div>
+  <div class="toast" id="toast"></div>
+  <div class="speed"><span id="speed">0</span><small>km/h</small></div>
+  <div class="key" id="left"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 3v18L4 12z"/></svg></div>
+  <div class="key" id="right"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3v18l13-9z"/></svg></div>
+  <div class="key" id="brake">BREMZE</div>
+  <div class="key" id="gas">GĀZE</div>
+  <div class="key" id="nitro">NITRO</div>
+</div>
+<div id="menu" class="ui screen">
+  <h1>Trakie<em>tramplīni</em></h1>
+  <div class="rec" id="rec"></div>
+  <div class="btns"><button class="btn" id="play">Braucam! 2 minūtes</button><button class="btn alt" id="free">Brīvais brauciens</button></div>
+  <p class="help">Lec, gāz visu apkārt un krāj punktus. Gaisā <b>BREMZE</b> met salto, bultiņas griež mašīnu. Zvaigzne uzpilda nitro, zaļais krusts salabo mašīnu.</p>
+</div>
+<div id="paused" class="ui screen hidden">
+  <h1>Pauze</h1>
+  <div class="btns"><button class="btn" id="resume">Turpināt</button><button class="btn alt" id="again2">No sākuma</button><button class="btn alt" id="snd">Skaņa: ieslēgta</button><button class="btn alt" id="quit">Izvēlne</button></div>
+</div>
+<div id="end" class="ui screen hidden">
+  <h2 id="endt"></h2><div class="big" id="ends"></div><div class="rec" id="endr"></div><table id="endl"></table>
+  <div class="btns"><button class="btn" id="again">Vēlreiz</button><button class="btn alt" id="quit2">Izvēlne</button></div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>

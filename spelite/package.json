@@ -1,0 +1,13 @@
+{
+  "name": "trakie-tramplini",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=chrome70 --outfile=www/game.js && cp src/index.html www/index.html",
+    "test": "node test/sim.test.js",
+    "apk": "bash build-apk.sh"
+  },
+  "dependencies": { "cannon-es": "0.20.0", "three": "0.188.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}
