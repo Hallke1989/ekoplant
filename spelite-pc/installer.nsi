@@ -10,10 +10,10 @@ InstallDirRegKey HKCU "Software\MisasGonka" "Dir"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 ManifestDPIAware true
-VIProductVersion "4.0.0.0"
+VIProductVersion "5.0.0.0"
 VIAddVersionKey /LANG=1062 "ProductName" "${APP}"
 VIAddVersionKey /LANG=1062 "FileDescription" "${APP} — uzstādīšana"
-VIAddVersionKey /LANG=1062 "FileVersion" "4.0"
+VIAddVersionKey /LANG=1062 "FileVersion" "5.0"
 VIAddVersionKey /LANG=1062 "LegalCopyright" ""
 !define MUI_ICON "assets\app.ico"
 !define MUI_UNICON "assets\app.ico"
@@ -50,7 +50,7 @@ nav_vecas:
   CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\MisasGonka.exe"
   WriteRegStr HKCU "Software\MisasGonka" "Dir" "$INSTDIR"
   WriteRegStr HKCU "${KEY}" "DisplayName" "${APP}"
-  WriteRegStr HKCU "${KEY}" "DisplayVersion" "4.0"
+  WriteRegStr HKCU "${KEY}" "DisplayVersion" "5.0"
   WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\MisasGonka.exe"
   WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Atinstalet.exe"'
   WriteRegDWORD HKCU "${KEY}" "EstimatedSize" 9000
