@@ -26,9 +26,21 @@ vec4 mat(vec2 p){ float h; vec3 c; R0=.9;
     float f=fbm(p,5.,6), s=0.; for(int i=0;i<3;i++){ float an=h11(float(i)+2.)*3.; vec2 q=mat2(1,float(i)-1.,-(float(i)-1.),1)*p; s=max(s,smoothstep(.93,1.,vn(vec2(q.x*6.,q.y*190.),570.))*vn(p*9.,9.)); } h=.5+f*.1-s*.3; c=vec3(.9+.14*(f-.5)); c*=1.-.25*s; float ch=smoothstep(.70,.76,fbm(p+.2,9.,6)); h-=ch*.25; c=mix(c,vec3(.32,.2,.13),ch); R0=mix(.42+f*.12,.85,max(ch,s*.4));
   } else if(layer==8){ // audums / plastmasa
     vec2 q=p*96.; float t=.5+.25*sin(q.x*6.2832)+.25*sin(q.y*6.2832); h=t; c=vec3(.75+.25*t); R0=.85;
+  } else if(layer==10){ // zāle
+    float f=fbm(p,5.,6), a=vn(vec2(p.x*60.+fbm(p,20.,2)*6.,p.y*240.),240.), b=vn(vec2(p.x*220.,p.y*70.+fbm(p+.3,20.,2)*6.),220.); vec3 w=wor(p,26.); h=.25+max(a,b)*.55+f*.2; c=mix(vec3(.045,.075,.018),vec3(.17,.25,.055),h*h*1.2); c=mix(c,vec3(.30,.28,.10),smoothstep(.55,.8,fbm(p+.7,7.,5))*.5); c*=.8+.4*w.z; R0=.88;
+  } else if(layer==11){ // sniegs
+    float f=fbm(p,4.,7), g=vn(p*256.,256.), d=fbm(p+.4,14.,4); h=f*.6+d*.3+g*.08; c=mix(vec3(.74,.80,.90),vec3(.93,.95,.98),sat(h*1.2)); R0=.72+.15*g;
+  } else if(layer==12){ // bruģis
+    vec2 q=p*vec2(8.,8.); float r=floor(q.y); q.x+=.5*mod(r,2.); vec2 i=floor(q),z=fract(q); i.x=mod(i.x,8.); float id=h21(i+3.1); vec2 e=min(z,1.-z); float j=smoothstep(.015,.05,min(e.x,e.y)); float f=fbm(p,6.,6); h=j*(.75+id*.1)+f*.12; c=vec3(.40,.39,.37)*(.7+.35*id+.3*f)*mix(.35,1.,j); R0=.8;
+  } else if(layer==13){ // ķieģeļi
+    vec2 q=p*vec2(8.,24.); float r=floor(q.y); q.x+=.5*mod(r,2.); vec2 i=floor(q),z=fract(q); i.x=mod(i.x,8.); float id=h21(i+7.7); vec2 e=min(z,1.-z)*vec2(3.,1.); float j=smoothstep(.06,.14,min(e.x,e.y)); float f=fbm(p,16.,5); h=j*.7+f*.25; c=mix(vec3(.55,.53,.49),vec3(.75)*(.65+.5*id+.3*f),j); R0=.88;
+  } else if(layer==14){ // dakstiņi
+    vec2 q=p*vec2(12.,10.); vec2 i=floor(q),z=fract(q); float id=h21(i+1.7); float w=.5+.5*cos((z.x-.5)*6.2832); h=w*.6+(1.-z.y)*.4; c=vec3(.8)*(.6+.35*id+.25*fbm(p,12.,5))*mix(.35,1.,smoothstep(.0,.12,z.y))*(.6+.4*w); R0=.72;
+  } else if(layer==15){ // miza, kūdra, sakņu zeme
+    float f=fbm(p,6.,6), a=vn(vec2(p.x*26.+fbm(p,8.,3)*3.,p.y*7.),182.), g=vn(p*140.,140.); h=a*.5+f*.35+g*.2; c=mix(vec3(.10,.065,.04),vec3(.34,.25,.17),h); R0=.94;
   } else { // sakaltis māls
     vec3 w=wor(p+fbm(p,10.,3)*.03,7.); float e=smoothstep(.02,.12,w.y-w.x); float f=fbm(p,8.,5); h=e*(.6+w.z*.15)+f*.2; c=mix(vec3(.2,.11,.06),mix(vec3(.55,.36,.22),vec3(.68,.47,.30),w.z)*(.7+.5*f),e); R0=.95;
   }
   return vec4(c,h); }
 void main(){ float e=1./float(textureSize(matA,0).x); vec4 m=mat(uv); float r=R0; float hx=mat(uv+vec2(e,0)).a-mat(uv-vec2(e,0)).a, hy=mat(uv+vec2(0,e)).a-mat(uv-vec2(0,e)).a;
-  float k=layer==1?.055/e*.25:layer==3?.10/e*.25:layer==7?.008/e*.25:.022/e*.25; vec3 n=normalize(vec3(-hx*k,-hy*k,1.)); A=vec4(sqrt(sat(m.rgb)),sat(m.a)); Bo=vec4(n.xy*.5+.5,r,sat(.45+m.a*.8)); }
+  float k=layer==1?.055/e*.25:layer==3?.10/e*.25:layer==7?.008/e*.25:layer==11?.05/e*.25:layer==10?.03/e*.25:.022/e*.25; vec3 n=normalize(vec3(-hx*k,-hy*k,1.)); A=vec4(sqrt(sat(m.rgb)),sat(m.a)); Bo=vec4(n.xy*.5+.5,r,sat(.45+m.a*.8)); }

@@ -62,18 +62,18 @@ inline G tube(const std::vector<vec3>& c, float r, int seg = 8, int sub = 6) { /
 inline G loft(int nu, int nv, const std::function<vec3(float, float)>& f) { G g; for (int i = 0; i <= nu; i++) for (int j = 0; j < nv; j++) g.put(f((float)i / nu, (float)j / nv), {}, {(float)i / nu, (float)j / nv}); for (int i = 0; i < nu; i++) for (int j = 0; j < nv; j++) { uint32_t a = i * nv + j, b = i * nv + (j + 1) % nv; g.tri(a, b, a + nv); g.tri(b, b + nv, a + nv); } return g.normals(); }
 // GPU puses attēlojums
 struct Inst { mat4 m, pm; vec4 col{0}, p{0}; };
-enum { F_SHADOW = 1, F_GLASS = 2, F_NOPROBE = 4, F_SHNEAR = 8, F_GRASS = 16, F_NOMAIN = 32 };
+enum { F_SHADOW = 1, F_GLASS = 2, F_NOPROBE = 4, F_SHNEAR = 8, F_GRASS = 16, F_NOMAIN = 32, F_LOD = 64 };
 struct Range { uint32_t first, count; int base; uint32_t nv; vec3 c; float r; };
-struct Item { int mesh; uint32_t inst, n; vec3 c; float r; int fl; float maxD; };
+struct Item { int mesh; uint32_t inst, n; vec3 c; float r; int fl; float maxD, minD = 0; };
+struct Lamp { vec3 p, c; float r; vec3 dir{0}; float cone = -2; };
 struct Scene {
+  std::vector<Lamp> lamps;
   std::vector<Vtx> V; std::vector<uint32_t> I; std::vector<Range> R; std::vector<Inst> stat, dyn; std::vector<Item> si, di; std::vector<int> dirty; std::vector<std::string> signText;
   int mesh(G g) { for (auto& a : g.v) if (a.mat == 6) a.o = a.n; g.wind(); Range r; r.first = (uint32_t)I.size(); r.count = (uint32_t)g.i.size(); r.base = (int)V.size(); r.nv = (uint32_t)g.v.size(); g.bounds(r.c, r.r); V.insert(V.end(), g.v.begin(), g.v.end()); I.insert(I.end(), g.i.begin(), g.i.end()); R.push_back(r); return (int)R.size() - 1; }
   static void sph(const Range& r, const mat4& m, vec3& c, float& rr) { c = vec3(m * vec4(r.c, 1)); rr = r.r * std::max(glm::length(vec3(m[0])), std::max(glm::length(vec3(m[1])), glm::length(vec3(m[2])))); }
   void place(int me, const mat4& m, vec4 col = vec4(0), vec4 p = vec4(0), int fl = F_SHADOW, float maxD = 1e9f) { Item it{me, (uint32_t)stat.size(), 1, {}, 0, fl, maxD}; sph(R[me], m, it.c, it.r); stat.push_back({m, m, col, p}); si.push_back(it); }
-  void group(int me, const std::vector<Inst>& l, int fl, float maxD = 1e9f) { if (l.empty()) return; Item it{me, (uint32_t)stat.size(), (uint32_t)l.size(), {}, 0, fl, maxD}; vec3 a(1e9f), b(-1e9f); float mr = 0; for (auto& q : l) { vec3 c; float r; sph(R[me], q.m, c, r); a = glm::min(a, c); b = glm::max(b, c); mr = std::max(mr, r); } it.c = (a + b) * .5f; it.r = glm::length(b - a) * .5f + mr; stat.insert(stat.end(), l.begin(), l.end()); si.push_back(it); }
+  void group(int me, const std::vector<Inst>& l, int fl, float maxD = 1e9f, float minD = 0) { if (l.empty()) return; Item it{me, (uint32_t)stat.size(), (uint32_t)l.size(), {}, 0, fl, maxD, minD}; vec3 a(1e9f), b(-1e9f); float mr = 0; for (auto& q : l) { vec3 c; float r; sph(R[me], q.m, c, r); a = glm::min(a, c); b = glm::max(b, c); mr = std::max(mr, r); } it.c = (a + b) * .5f; it.r = glm::length(b - a) * .5f + mr; stat.insert(stat.end(), l.begin(), l.end()); si.push_back(it); }
   void draw(int me, const mat4& m, const mat4& pm, vec4 col = vec4(0), vec4 p = vec4(0), int fl = F_SHADOW) { Item it{me, (uint32_t)(stat.size() + dyn.size()), 1, {}, 0, fl, 1e9f}; sph(R[me], m, it.c, it.r); dyn.push_back({m, pm, col, p}); di.push_back(it); }
 };
 void buildWorld(Scene& s);
-float groundY(float x, float z);
-bool onRoad(float x, float z, float pad = 0);
 extern const char* const SLOGANS[6];

@@ -10,10 +10,12 @@ layout(std140, binding=0) uniform Frame {
   vec4 flags;    // probe, -, -, -
   ivec4 nl;
   vec4 lpos[24], lcol[24], ldir[24];
+  vec4 look;     // svītru krāsa, stils
+  vec4 gmap;     // kartes puse, trase
 };
 layout(binding=0) uniform sampler2DArrayShadow shMap; layout(binding=1) uniform sampler2DArray shRaw;
 layout(binding=2) uniform sampler2DArray matA; layout(binding=3) uniform sampler2DArray matB; layout(binding=4) uniform sampler2DArray signs;
-layout(binding=5) uniform sampler2D tracks; layout(binding=6) uniform sampler2D skyTex; layout(binding=7) uniform samplerCube envSpec; layout(binding=8) uniform samplerCube envIrr; layout(binding=9) uniform sampler3D noise3;
+layout(binding=5) uniform sampler2D tracks; layout(binding=6) uniform sampler2D skyTex; layout(binding=7) uniform samplerCube envSpec; layout(binding=8) uniform samplerCube envIrr; layout(binding=9) uniform sampler3D noise3; layout(binding=17) uniform sampler2D roadMap;
 float sat(float x){ return clamp(x,0.,1.); } vec3 sat(vec3 x){ return clamp(x,0.,1.); }
 float h11(float p){ p=fract(p*.1031); p*=p+33.33; p*=p+p; return fract(p); }
 float h21(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
