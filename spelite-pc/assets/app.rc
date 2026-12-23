@@ -1,0 +1,24 @@
+#pragma code_page(65001)
+#include <windows.h>
+GLFW_ICON ICON "app.ico"
+1 24 "app.manifest"
+1 VERSIONINFO
+FILEVERSION 4,0,0,0
+PRODUCTVERSION 4,0,0,0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "042604B0"
+    BEGIN
+      VALUE "FileDescription", L"Misas gonka"
+      VALUE "FileVersion", "4.0"
+      VALUE "ProductName", L"Misas gonka"
+      VALUE "ProductVersion", "4.0"
+      VALUE "OriginalFilename", "MisasGonka.exe"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x426, 1200
+  END
+END
