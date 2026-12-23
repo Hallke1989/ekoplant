@@ -1,0 +1,6 @@
+in vec2 uv; out float o; layout(binding=10) uniform sampler2D dT; layout(binding=12) uniform sampler2D g1;
+void main(){ float d=textureLod(dT,uv,0.).r; if(d<=0.){ o=1.; return; } vec3 P=wpos(uv,d), N=octD(textureLod(g1,uv,0.).xy), V=normalize(cam.xyz-P); float vz=.1/d; P+=N*vz*.0015; float j=ign(gl_FragCoord.xy), j2=fract(j*5.7+.31); float R=1.1; float pr=clamp(R/vz*res.y*.75,4.,res.y*.16); float vis=0.; const int S=2, K=5;
+  for(int s=0;s<S;s++){ float ph=(float(s)+j)*PI/float(S); vec2 dr=vec2(cos(ph),sin(ph)); vec3 T=normalize(wpos(uv+dr*res.zw*4.,d)-wpos(uv,d)); vec3 ax=normalize(cross(T,V)); T=cross(V,ax); vec3 Np=N-ax*dot(N,ax); float ln=length(Np)+1e-5; float g=sign(dot(Np,T))*acos(clamp(dot(Np,V)/ln,-1.,1.)); float h1=-1.,h2=-1.;
+    for(int k=0;k<K;k++){ float r=pow((float(k)+j2)/float(K),1.6)*pr+1.; for(int q=0;q<2;q++){ vec2 u=uv+(q==0?dr:-dr)*r*res.zw; vec3 D0=wpos(u,max(textureLod(dT,u,0.).r,1e-6))-P; float l=length(D0); float c=dot(D0/l,V); c=mix(-1.,c,sat(1.6-l/R*1.3)); if(q==0) h1=max(h1,c); else h2=max(h2,c); } }
+    float a=g+max(-acos(h2)-g,-PI*.5), b=g+min(acos(h1)-g,PI*.5); vis+=ln*.25*((-cos(2.*a-g)+cos(g)+2.*a*sin(g))+(-cos(2.*b-g)+cos(g)+2.*b*sin(g))); }
+  o=pow(sat(vis/float(S)),1.25); }

@@ -1,0 +1,2 @@
+in vec2 uv; out float o; layout(binding=10) uniform sampler2D dT; layout(binding=11) uniform sampler2D aT;
+void main(){ float z=.1/max(textureLod(dT,uv,0.).r,1e-7), s=0.,w=0.; vec2 t=1./vec2(textureSize(aT,0)); for(int y=-2;y<=2;y++) for(int x=-2;x<=2;x++){ vec2 u=uv+vec2(x,y)*t; float q=.1/max(textureLod(dT,u,0.).r,1e-7); float k=exp(-abs(q-z)/(z*.015+.02)); s+=k*textureLod(aT,u,0.).r; w+=k; } o=s/max(w,1e-4); }
